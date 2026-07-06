@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Code Review Checklist</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            margin-top: 15px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #4ade80;
+            transition: width 0.3s ease;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+        
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+        
+        .btn-small {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+        
+        .category {
+            margin-bottom: 28px;
+        }
+        
+        .category-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #f9fafb;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        
+        .checklist-item:hover {
+            background: #f3f4f6;
+        }
+        
+        .checklist-item.completed {
+            background: #ecfdf5;
+        }
+        
+        .checklist-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        
+        .checklist-item.completed input[type="checkbox"] {
+            accent-color: #10b981;
+        }
+        
+        .item-content {
+            flex: 1;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .item-text {
+            font-size: 14px;
+            color: #1f2937;
+            font-weight: 500;
+        }
+        
+        .checklist-item.completed .item-text {
+            color: #6b7280;
+            text-decoration: line-through;
+        }
+        
+        .item-description {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+        
+        .remove-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 4px 8px;
+            font-size: 11px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: none;
+            flex-shrink: 0;
+        }
+        
+        .remove-btn:hover {
+            background: #fecaca;
+        }
+        
+        .add-item-form {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        
+        input[type="text"] {
+            flex: 1;
+            min-width: 200px;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .summary {
+            background: #f0f9ff;
+            border-left: 4px solid #0284c7;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 25px;
+            font-size: 14px;
+            color: #0c4a6e;
+        }
+        
+        .summary-text {
+            margin-bottom: 8px;
+        }
+        
+        .summary-text strong {
+            color: #0369a1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐍 Python Code Review Checklist</h1>
+            <p>Stay consistent and catch issues faster</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="controls">
+                <button class="btn-primary" onclick="markAll()">✓ Mark All</button>
+                <button class="btn-secondary" onclick="clearAll()">Clear All</button>
+                <button class="btn-secondary" onclick="resetToDefaults()">Reset to Defaults</button>
+                <button class="btn-secondary" onclick="exportChecklist()">📋 Export</button>
+            </div>
+            
+            <div id="categories"></div>
+            
+            <div class="summary" id="summary"></div>
+        </div>
+    </div>
+    
+    <script>
+        const defaultChecklist = {
+            'Code Quality': [
+                { text: 'Code is readable and well-formatted', desc: 'Clear variable/function names, proper indentation' },
+                { text: 'Functions are single-responsibility', desc: 'Each function does one thing well' },
+                { text: 'No code duplication (DRY)', desc: 'Extract repeated logic into functions' },
+                { text: 'Appropriate use of helper functions', desc: 'Don\'t repeat complex logic' }
+            ],
+            'Style & Conventions': [
+                { text: 'Follows PEP 8 style guide', desc: 'Naming, spacing, line length (88 with Black)' },
+                { text: 'Type hints present (where applicable)', desc: 'Function arguments and return types' },
+                { text: 'Docstrings are clear and complete', desc: 'Module, class, and function docstrings' },
+                { text: 'Comments explain "why", not "what"', desc: 'Code should be self-documenting' }
+            ],
+            'Logic & Correctness': [
+                { text: 'Logic is correct and handles edge cases', desc: 'Empty lists, None values, boundary conditions' },
+                { text: 'No obvious bugs or off-by-one errors', desc: 'Loop ranges, array indexing' },
+                { text: 'Error handling is appropriate', desc: 'Try/except, validation, error messages' },
+                { text: 'Data types and structures are appropriate', desc: 'Lists vs sets vs dicts; mutable vs immutable' }
+            ],
+            'Performance & Security': [
+                { text: 'No obvious performance issues', desc: 'Avoid nested loops, O(n²) algorithms where possible' },
+                { text: 'No hardcoded secrets or sensitive data', desc: 'Use env vars, config files' },
+                { text: 'Input validation and sanitization', desc: 'Especially for user input, file operations' },
+                { text: 'No SQL injection or similar vulnerabilities', desc: 'Use parameterized queries' }
+            ],
+            'Testing & Maintainability': [
+                { text: 'Tests are included and meaningful', desc: 'Unit tests, happy path, edge cases' },
+                { text: 'Code is testable', desc: 'Dependency injection, pure functions where possible' },
+                { text: 'No debug code or print statements left', desc: 'Use logging instead of print()' },
+                { text: 'Imports are organized and necessary', desc: 'Group stdlib, third-party, local imports' }
+            ],
+            'Dependencies & Integration': [
+                { text: 'Dependencies are justified and pinned', desc: 'Use requirements.txt or poetry.lock' },
+                { text: 'No breaking changes to public APIs', desc: 'Maintain backward compatibility' },
+                { text: 'Integration with existing code is clean', desc: 'Doesn\'t break other modules' },
+                { text: 'Code is compatible with Python version', desc: 'Check minimum version requirements' }
+            ]
+        };
+        
+        let checklist = JSON.parse(localStorage.getItem('pythonChecklist')) || defaultChecklist;
+        
+        function initializeChecklist() {
+            const categoriesDiv = document.getElementById('categories');
+            categoriesDiv.innerHTML = '';
+            
+            Object.keys(checklist).forEach(category => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'category';
+                
+                let html = `<div class="category-title">${category}</div>`;
+                
+                checklist[category].forEach((item, index) => {
+                    const itemId = `${category}-${index}`;
+                    const isCompleted = item.completed ? 'completed' : '';
+                    html += `
+                        <div class="checklist-item ${isCompleted}" id="${itemId}">
+                            <input type="checkbox" ${item.completed ? 'checked' : ''} 
+                                onchange="toggleItem('${category}', ${index})">
+                            <div class="item-content" onclick="toggleCheckbox('${itemId}')">
+                                <div class="item-text">${item.text}</div>
+                                <div class="item-description">${item.desc}</div>
+                            </div>
+                            <button class="remove-btn" onclick="removeItem('${category}', ${index})">Remove</button>
+                        </div>
+                    `;
+                });
+                
+                html += `
+                    <div class="add-item-form">
+                        <input type="text" placeholder="Add custom item..." id="input-${category}">
+                        <button class="btn-primary btn-small" onclick="addItem('${category}')">Add</button>
+                    </div>
+                `;
+                
+                categoryDiv.innerHTML = html;
+                categoriesDiv.appendChild(categoryDiv);
+            });
+            
+            updateProgress();
+        }
+        
+        function toggleItem(category, index) {
+            checklist[category][index].completed = !checklist[category][index].completed;
+            saveAndUpdate();
+        }
+        
+        function toggleCheckbox(itemId) {
+            const checkbox = document.querySelector(`#${itemId} input[type="checkbox"]`);
+            checkbox.checked = !checkbox.checked;
+            checkbox.onchange();
+        }
+        
+        function removeItem(category, index) {
+            checklist[category].splice(index, 1);
+            if (checklist[category].length === 0) {
+                delete checklist[category];
+            }
+            saveAndUpdate();
+        }
+        
+        function addItem(category) {
+            const input = document.getElementById(`input-${category}`);
+            const text = input.value.trim();
+            if (text) {
+                checklist[category].push({ text, desc: '', completed: false });
+                input.value = '';
+                saveAndUpdate();
+            }
+        }
+        
+        function markAll() {
+            Object.keys(checklist).forEach(category => {
+                checklist[category].forEach(item => {
+                    item.completed = true;
+                });
+            });
+            saveAndUpdate();
+        }
+        
+        function clearAll() {
+            Object.keys(checklist).forEach(category => {
+                checklist[category].forEach(item => {
+                    item.completed = false;
+                });
+            });
+            saveAndUpdate();
+        }
+        
+        function resetToDefaults() {
+            if (confirm('Reset to default checklist? Your custom items will be lost.')) {
+                checklist = JSON.parse(JSON.stringify(defaultChecklist));
+                saveAndUpdate();
+            }
+        }
+        
+        function exportChecklist() {
+            let text = 'Python Code Review Checklist\n\n';
+            Object.keys(checklist).forEach(category => {
+                text += `${category}\n`;
+                checklist[category].forEach(item => {
+                    const status = item.completed ? '✓' : '☐';
+                    text += `  ${status} ${item.text}\n`;
+                });
+                text += '\n';
+            });
+            
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'python-code-review.txt';
+            a.click();
+        }
+        
+        function updateProgress() {
+            let total = 0, completed = 0;
+            Object.keys(checklist).forEach(category => {
+                checklist[category].forEach(item => {
+                    total++;
+                    if (item.completed) completed++;
+                });
+            });
+            
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+            document.getElementById('progressFill').style.width = percentage + '%';
+            
+            const summaryDiv = document.getElementById('summary');
+            summaryDiv.innerHTML = `
+                <div class="summary-text">
+                    <strong>${completed} of ${total}</strong> items completed
+                </div>
+                <div class="summary-text">
+                    Progress: <strong>${percentage}%</strong>
+                </div>
+            `;
+        }
+        
+        function saveAndUpdate() {
+            localStorage.setItem('pythonChecklist', JSON.stringify(checklist));
+            initializeChecklist();
+        }
+        
+        // Initialize on load
+        initializeChecklist();
+    </script>
+</body>
+</html>
